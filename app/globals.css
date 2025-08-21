@@ -1,26 +1,1213 @@
-@import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Gallery description - with higher specificity to override other rules */
+.pinboard-gallery-overlay .gallery-description {
+  color: black !important;
+  background: none !important;
+  background-color: transparent !important;
+  width: 67% !important;
+  margin-top: 0.5rem;
+  line-height: 1.2;
+  max-width: none !important;
+  mix-blend-mode: normal !important;
+  z-index: 1001;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Remove duplicate rules - consolidated above */
+.pinboard-block {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  cursor: pointer;
+  position: relative;
+  max-width: 100%;
+  width: var(--block-width);
+  height: var(--block-height);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.pinboard-block.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger the animation for a wave effect */
+.pinboard-block:nth-child(1) { transition-delay: 0.1s; }
+.pinboard-block:nth-child(2) { transition-delay: 0.2s; }
+.pinboard-block:nth-child(3) { transition-delay: 0.3s; }
+.pinboard-block:nth-child(4) { transition-delay: 0.4s; }
+.pinboard-block:nth-child(5) { transition-delay: 0.5s; }
+.pinboard-block:nth-child(6) { transition-delay: 0.6s; }
+.pinboard-block:nth-child(7) { transition-delay: 0.7s; }
+.pinboard-block:nth-child(8) { transition-delay: 0.8s; }
+.pinboard-block:nth-child(9) { transition-delay: 0.9s; }
+.pinboard-block:nth-child(10) { transition-delay: 1s; }
+.pinboard-block:nth-child(n+11) { transition-delay: 1.1s; }
+
+/* Subtle fade when returning from studio */
+body.studio-returning {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+body.studio-returning.fade-in {
+  opacity: 1;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  letter-spacing: .003em;
+}
+
+/* State Controls */
+/* Gallery open state - using display none for immediate hide */
+body.gallery-open .dgn-header {
+  display: none !important;
+}
+
+
+/* Prevent scroll propagation to pinboard when archive is open */
+body.archive-open {
+  overflow: hidden;
+}
+
+body.archive-open .pinboard-main-container {
+  overflow: hidden;
+}
+
+/* Grid with SIMULTANEOUS transitions both ways */
+.pinboard-main-container {
+  width: 100%;
+  height: 100vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  background-color: white;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease, visibility 0s ease; /* No delay - fade in immediately when class removed */
+}
+
+/* Fade out pinboard when archive is open */
+body.archive-open .pinboard-main-container {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0s ease 0.25s;
+}
+
+/* Fade out pinboard when studio is open - SEQUENTIAL */
+body.studio-open .pinboard-main-container {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.25s ease, visibility 0s ease 0.25s; /* Fade out immediately */
+}
+
+/* Fade out pinboard when project overview is open - SEQUENTIAL */
+body.project-overview-open .pinboard-main-container {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.25s ease, visibility 0s ease 0.25s; /* Fade out immediately */
+}
+
+.archive-content {
+  padding: calc(2rem + 3px) 10px 4px;
+  min-height: 100vh;
+}
+
+/* Thumbnails fade in together without random delay */
+.thumbnail {
+  height: 85px;
+  overflow: hidden;
+  background-color: #f5f5f5;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0;
+  animation: fadeInTogether 0.6s ease forwards;
+}
+
+/* Thumbnails without animation for project overview */
+.thumbnail-no-animation {
+  height: 85px;
+  overflow: hidden;
+  background-color: #f5f5f5;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 1;
+  /* No animation */
+}
+
+@keyframes fadeInTogether {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Remove duplicate rules - consolidated above */
+
+/* Font Face Declarations */
+@font-face {
+  font-family: 'ABC Arizona Mix';
+  src: url('/fonts/ABCArizonaMix-Regular-Trial.woff2') format('woff2'),
+       url('/fonts/ABCArizonaMix-Regular-Trial.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ABC Arizona Mix';
+  src: url('/fonts/ABCArizonaMix-RegularItalic-Trial.woff2') format('woff2'),
+       url('/fonts/ABCArizonaMix-RegularItalic-Trial.woff') format('woff');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@import "tailwindcss";
+
+
+/* Base Styles */
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  background: white;
+  color: black;
   font-family: Arial, Helvetica, sans-serif;
+  overscroll-behavior: none; /* Disable bounce/elastic scrolling */
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17"><line x1="8.5" y1="0" x2="8.5" y2="17" stroke="white" stroke-width="1"/><line x1="0" y1="8.5" x2="17" y2="8.5" stroke="white" stroke-width="1"/><line x1="8.5" y1="0" x2="8.5" y2="17" stroke="black" stroke-width="0.5"/><line x1="0" y1="8.5" x2="17" y2="8.5" stroke="black" stroke-width="0.5"/></svg>') 8 8, crosshair !important;
+}
+
+/* Global crosshair cursor for all elements */
+body * {
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17"><line x1="8.5" y1="0" x2="8.5" y2="17" stroke="white" stroke-width="1"/><line x1="0" y1="8.5" x2="17" y2="8.5" stroke="white" stroke-width="1"/><line x1="8.5" y1="0" x2="8.5" y2="17" stroke="black" stroke-width="0.5"/><line x1="0" y1="8.5" x2="17" y2="8.5" stroke="black" stroke-width="0.5"/></svg>') 8 8, crosshair !important;
+}
+
+/* Hide scrollbars but keep scrolling functionality */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  width: 100vw;
+  overflow: auto;
+  overscroll-behavior: none; /* Disable bounce/elastic scrolling */
+}
+
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+/* Typography System - Only two font sizes */
+:root {
+  --font-base: 1.35rem; /* All text */
+  --font-small: 0.825rem; /* Numbers only */
+}
+
+/* Base typography class - applies to everything */
+.site-text {
+  font-family: 'ABC Arizona Mix', Arial, sans-serif;
+  font-weight: 400;
+  font-size: 1.15rem!important;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+  color: black;
+}
+
+/* Small text - only for numbers */
+.text-numbers {
+  font-size: var(--font-small);
+}
+
+/* Apply base font globally to all major containers */
+body {
+  font-family: 'ABC Arizona Mix', Arial, sans-serif;
+  font-weight: 400;
+  font-size: var(--font-base);
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header - all text 1.35rem */
+.dgn-header {
+  position: fixed;
+  top: 0px;
+  left: 0px;
+  right: 0px;
+  display: block;
+
+  font-size: 1.35rem; /* Consistent with base */
+  line-height: 1.2;
+  font-family: 'ABC Arizona Mix', Arial, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  z-index: 9999;
+  opacity: 1;
+  padding: 0px 0px;
+  padding-left: 5px;
+  padding-right: 5px;
+
+  height: 27px;
+  transform: translateY(-37px);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  color: white;
+  mix-blend-mode: exclusion;
+}
+
+.dgn-header.show {
+  transform: translateY(0) !important;
+}
+
+/* When project overview opens, fade out header - UPDATED TO 0.25s */
+body.project-overview-open .dgn-header.show {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0) !important;
+  transition: opacity 0.25s ease; /* Matched to overlay timing */
+}
+
+/* When studio opens, KEEP header visible and fixed */
+body.studio-open .dgn-header.show {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translateY(0) !important;
+}
+
+/* Remove duplicate rules - consolidated above */
+
+.header-nav-container {
+  display: flex;
+  align-items: center;
+}
+
+.header-nav-item {
+  cursor: pointer;
+  font-size: inherit;
+  font-family: 'ABC Arizona Mix', Arial, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.2;
+  letter-spacing: .003em;
+}
+
+.header-nav-item.active {
+  font-style: italic;
+}
+
+.header-nav-item.inactive {
+  color: #888;
+}
+
+.header-nav-item.spaced {
+  margin-left: 0.2rem;
+}
+
+.header-link {
+  text-decoration: none;
+  color: inherit;
+  line-height: 1.2;
+}
+
+.header-button {
+  cursor: pointer;
+  font-size: inherit;
+  font-family: 'ABC Arizona Mix', Arial, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.2;
+}
+
+/* Header Elements */
+.header-item {
+  position: fixed;
+  top: 3px!important;
+  z-index: 9999;
+}
+
+.header-left {
+  left: 10px;
+}
+
+.header-center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.header-right {
+  right: 10px;
+}
+
+/* Fade out archive/index when studio is open */
+body.studio-open .content-area {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0s ease 0.25s;
+}
+
+/* Base state for content-area */
+.content-area {
+  padding: 3rem 10px 4px;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease, visibility 0s ease;
+}
+
+/* Gallery */
+.gallery-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: white;
+  z-index: 9999 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gallery-nav-area {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 1001;
+}
+
+.gallery-nav-left {
+  left: 0;
+  cursor: w-resize;
+  height: 100vh;
+  width: 50vw;
+  position: absolute;
+  bottom: 0;
+  top: 0;
+}
+
+.gallery-description-toggle {
+  cursor: pointer;
+}
+
+.gallery-close-button {
+  cursor: pointer;
+}
+
+/* Dynamic sizing support - using CSS custom properties */
+.pinboard-block[data-width] {
+  width: attr(data-width px);
+}
+
+.pinboard-block[data-height] {
+  height: attr(data-height px);
+}
+
+.pinboard-image[data-max-height] {
+  max-height: attr(data-max-height px);
+}
+
+.gallery-image {
+  height: 90vh;
+  max-width: 75vw;
+  object-fit: contain;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+/* Thumbnail Grid */
+.thumbnail-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.thumbnail {
+  height: 85px;
+  overflow: hidden;
+  background-color: #f5f5f5;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0;
+  animation: fadeIn 0.3s ease forwards;
+}
+
+.thumbnail img {
+  height: 85px;
+  width: auto;
+  object-fit: cover;
+  object-position: center;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.thumbnail-placeholder {
+  height: 98px;
+  width: 98px;
+  background-color: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  color: #999;
+}
+
+/* Project Layout */
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.project-item {
+  padding-bottom: 1rem;
+}
+
+/* Hover Title */
+.hover-title {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  pointer-events: none;
+  z-index: 10000;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.hover-title.visible {
+  opacity: 1;
+}
+
+.gallery-title-center {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  z-index: 9999;
+}
+
+.no-projects {
+  color: #666;
+}
+
+/* Masonry Grid for Pinboard */
+.masonry-grid {
+  display: flex;
+  margin-left: -20px;
+  width: auto;
+}
+
+.masonry-grid-column {
+  padding-left: 20px;
+  background-clip: padding-box;
+}
+
+.masonry-grid-column > div {
+  margin-bottom: 20px;
+}
+
+/* Pinboard Styles */
+.pinboard-container {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background-color: white;
+}
+
+.pinboard-canvas {
+  position: absolute;
+  width: 400vw;
+  height: 400vh;
+  left: -100vw;
+  top: -100vh;
+  user-select: none;
+}
+
+.pinboard-content {
+  padding: 50vh 100vw;
+  width: 100%;
+  height: 100%;
+  contain: layout style paint;
+}
+
+.pinboard-block {
+  cursor: pointer;
+  position: relative;
+  max-width: 100%;
+}
+
+.pinboard-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 4px;
+}
+
+.pinboard-placeholder {
+  width: 100%;
+  height: 100%;
+  background-color: #f0f0f0;
+  border-radius: 4px;
+}
+
+/* Pinboard hover title - UPDATED TO 1.35rem */
+.pinboard-hover-title {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 2rem;
+  font-size: 1.35rem;
+  align-items: center;
+  padding: 0 4px;
+  line-height: 1.2;
+  font-family: 'ABC Arizona Mix', Arial, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  color: #000;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+.pinboard-hover-title-text {
+  text-align: center;
+}
+
+.pinboard-gallery-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: white;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pinboard gallery header - UPDATED TO 1.35rem */
+.pinboard-gallery-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  padding: 1rem;
+  font-family: 'ABC Arizona Mix', Arial, sans-serif;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  z-index: 1002;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+.pinboard-gallery-nav {
+  position: absolute;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 2rem;
+  color: #666;
+  z-index: 1001;
+}
+
+.pinboard-gallery-nav.left {
+  left: 2rem;
+}
+
+.pinboard-gallery-nav.right {
+  right: 2rem;
+}
+
+.pinboard-gallery-image {
+  height: 90vh;
+  max-width: 75vw;
+  object-fit: contain;
+}
+
+.pinboard-gallery-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.pinboard-gallery-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: inherit;
+  font-family: inherit;
+}
+
+/* NEW CLASSES - Added for cleaner components */
+
+/* Gallery Header Positioning */
+.gallery-slide-number {
+  position: fixed;
+  top: 0px!important;
+  left: 25%;
+  z-index: 9999;
+}
+
+.gallery-description {
+  margin-top: 0.5rem;
+  line-height: 1.2;
+  max-width: 300px;
+  color: white;
+  background-color: white;
+  mix-blend-mode: exclusion;
+  position: relative;
+  z-index: 1001;
+}
+
+/* Pinboard Hover Title - Centered Large (override existing) */
+.pinboard-hover-title-centered {
+  position: fixed;
+  top: 50vh;
+  left: 50vw;
+  transform: translate(-50%, -50%);
+  font-family: 'ABC Arizona Mix', Arial, sans-serif;
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+  color: #000;
+  pointer-events: none;
+  z-index: 9998;
+  text-align: center;
+  white-space: nowrap;
+}
+.pinboard-hover-title-centered {
+  position: fixed;
+  top: 50vh;
+  left: 50vw;
+  transform: translate(-50%, -50%);
+  font-family: 'ABC Arizona Mix', Arial, sans-serif;
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+  color: #000;
+  pointer-events: none;
+  z-index: 9998;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Project Overview Overlay - Using only opacity for clean transitions */
+body .project-overview-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background-color: white !important;
+  z-index: 2000 !important;
+  font-family: 'ABC Arizona Mix', Arial, sans-serif !important;
+  font-weight: 400 !important;
+  -webkit-font-smoothing: antialiased !important;
+  line-height: 1.2 !important;
+  font-size: 1.35rem !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s ease !important; /* Simple opacity transition */
+  display: flex !important;
+}
+
+body .project-overview-overlay.open {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transition: opacity 0.25s ease !important; /* Simple opacity transition */
+}
+
+/* Studio Overlay - Using only opacity for clean transitions */
+body .studio-overlay {
+  position: fixed !important;
+  top: 0 !important; /* Start from absolute top */
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background-color: white !important;
+  z-index: 1500 !important; /* Lowered below header's z-index of 9999 */
+  font-family: 'ABC Arizona Mix', Arial, sans-serif !important;
+  font-weight: 400 !important;
+  -webkit-font-smoothing: antialiased !important;
+  line-height: 1.2 !important;
+  font-size: 1.35rem !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s ease !important; /* Simple opacity transition */
+  /* Removed padding-top from here */
+}
+
+body .studio-overlay.open {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transition: opacity 0.25s ease !important; /* Simple opacity transition */
+}
+
+body .studio-overlay .studio-container {
+  display: flex !important;
+  height: 100vh !important; /* Full viewport height */
+  padding-top: 0 !important; /* No padding */
+}
+
+/* Prevent scroll propagation when studio is open */
+body.studio-open {
+  overflow: hidden;
+}
+
+.studio-content {
+  width: 50%;
+  padding: 0 10px 4px;
+  line-height: 1.2;
+  overflow-y: auto;
+}
+
+.studio-image-side {
+  width: 50%;
+  padding: 0 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.studio-image {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.studio-about {
+  margin-bottom: 2rem;
+  line-height: 1.2;
+}
+
+.studio-contact-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  line-height: 1.2;
+}
+
+.studio-contact-item {
+  /* Container for each contact item */
+}
+
+.studio-contact-label {
+  font-weight: normal;
+  margin-bottom: 0.2rem;
+  line-height: 1.2;
+}
+
+.studio-contact-value {
+  line-height: 1.2;
+  color: #666;
+}
+
+.studio-contact-link {
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.studio-awards-section {
+  margin-bottom: 2rem;
+}
+
+.studio-awards-title {
+  font-weight: normal;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+}
+
+.studio-awards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.studio-award-item {
+  line-height: 1.2;
+  color: #666;
+}
+
+.studio-error-message {
+  color: #666;
+  padding: 3rem 10px 4px;
+}
+
+/* Pinboard Layout - Fine-tuned centering */
+.pinboard-main-container {
+  width: 100%;
+  height: 100vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  background-color: white;
+}
+
+.pinboard-content-wrapper {
+  width: 105%; /* Keep 105% width */
+  min-height: 200vh;
+  padding: 80px 20px 200px;
+  max-width: 1680px;
+  margin: 0 auto;
+  transform: translateX(-3.5%); /* Shifted more to the left (was -2.5%) */
+}
+
+.pinboard-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.pinboard-image {
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.pinboard-image-info {
+  font-size: 0.75rem;
+  color: black;
+  font-family: 'ABC Arizona Mix', Arial, sans-serif;
+  font-weight: 400;
+  line-height: 1.2;
+  pointer-events: none;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+/* Gallery Styles */
+.pinboard-gallery-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: white;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pinboard-gallery-content {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+.pinboard-gallery-image {
+  height: 90vh;
+  max-width: 75vw;
+  object-fit: contain;
+  opacity: 1;
+}
+
+.gallery-nav-left {
+  left: 0;
+  cursor: w-resize!important;
+  height: 100vh;
+  width: 50vw;
+  position: absolute;
+  bottom: 0;
+  top: 0;
+}
+
+.gallery-nav-right {
+  right: 0;
+  cursor: e-resize!important;
+  height: 100vh;
+  width: 50vw;
+  position: absolute;
+  bottom: 0;
+  top: 0;
+}
+
+/* Gallery description - with higher specificity to override other rules */
+.pinboard-gallery-overlay .gallery-description {
+  color: black !important;
+  background: none !important;
+  background-color: transparent !important;
+  width: 67% !important;
+  margin-top: 0.5rem;
+  line-height: 1.2;
+  max-width: none !important;
+  mix-blend-mode: normal !important;
+  z-index: 1001;
+}
+
+/* Custom crosshair cursor for images and videos */
+.pinboard-block img,
+.pinboard-block video,
+.pinboard-block {
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17"><line x1="8.5" y1="0" x2="8.5" y2="17" stroke="white" stroke-width="1"/><line x1="0" y1="8.5" x2="17" y2="8.5" stroke="white" stroke-width="1"/><line x1="8.5" y1="0" x2="8.5" y2="17" stroke="black" stroke-width="0.5"/><line x1="0" y1="8.5" x2="17" y2="8.5" stroke="black" stroke-width="0.5"/></svg>') 8 8, crosshair !important;
+}
+
+/* Apply crosshair to all interactive elements in pinboard */
+.pinboard-main-container * {
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17"><line x1="8.5" y1="0" x2="8.5" y2="17" stroke="white" stroke-width="1"/><line x1="0" y1="8.5" x2="17" y2="8.5" stroke="white" stroke-width="1"/><line x1="8.5" y1="0" x2="8.5" y2="17" stroke="black" stroke-width="0.5"/><line x1="0" y1="8.5" x2="17" y2="8.5" stroke="black" stroke-width="0.5"/></svg>') 8 8, crosshair !important;
+}
+
+/* Pinboard fade-in animation */
+.pinboard-block {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  cursor: pointer;
+  position: relative;
+  max-width: 100%;
+  width: var(--block-width);
+  height: var(--block-height);
+}
+
+.pinboard-block.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger the animation for a wave effect */
+.pinboard-block:nth-child(1) { transition-delay: 0.1s; }
+.pinboard-block:nth-child(2) { transition-delay: 0.2s; }
+.pinboard-block:nth-child(3) { transition-delay: 0.3s; }
+.pinboard-block:nth-child(4) { transition-delay: 0.4s; }
+.pinboard-block:nth-child(5) { transition-delay: 0.5s; }
+.pinboard-block:nth-child(6) { transition-delay: 0.6s; }
+.pinboard-block:nth-child(7) { transition-delay: 0.7s; }
+.pinboard-block:nth-child(8) { transition-delay: 0.8s; }
+.pinboard-block:nth-child(9) { transition-delay: 0.9s; }
+.pinboard-block:nth-child(10) { transition-delay: 1s; }
+.pinboard-block:nth-child(n+11) { transition-delay: 1.1s; }
+
+/* Subtle fade when returning from studio */
+body.studio-returning {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+body.studio-returning.fade-in {
+  opacity: 1;
+}
+
+/* State Controls */
+body.gallery-open .dgn-header {
+  display: none!important;
+}
+
+/* Hide main header when pinboard gallery is open */
+.pinboard-gallery-overlay ~ * .dgn-header,
+.pinboard-gallery-overlay + * .dgn-header {
+  display: none!important;
+}
+
+/* Archive Overlay - Fade animation matching other overlays */
+.archive-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: white;
+  z-index: 2000;
+  overflow-y: auto;
+  overflow-x: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0s ease 0.25s;
+}
+
+.archive-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.25s ease, visibility 0s ease;
+}
+
+/* When studio opens while archive is open, fade archive out (not slide) */
+body.studio-open .archive-overlay.open {
+  opacity: 0;
+  transform: translateY(0); /* Keep it in place, just fade */
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+/* Prevent scroll propagation to pinboard when archive is open */
+body.archive-open {
+  overflow: hidden;
+}
+
+body.archive-open .pinboard-main-container {
+  overflow: hidden;
+}
+
+/* Grid fade transitions - simplified for archive */
+.pinboard-main-container {
+  width: 100%;
+  height: 100vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  background-color: white;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.25s ease;
+}
+
+/* Fade out pinboard when archive is open */
+body.archive-open .pinboard-main-container {
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.25s ease;
+}
+
+.archive-content {
+  padding: calc(3rem + 50px) 10px 4px;
+  min-height: 100vh;
+}
+
+/* Archive project title - UPDATED TO 1.35rem */
+.archive-project-title {
+  font-size: 1.35rem;
+}
+
+/* Thumbnails fade in together without random delay */
+.thumbnail {
+  height: 85px;
+  overflow: hidden;
+  background-color: #f5f5f5;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0;
+  animation: fadeInTogether 0.6s ease forwards;
+}
+
+@keyframes fadeInTogether {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Only hide Grid/Index when studio is open, not the main header */
+body.studio-open .header-center,
+body.studio-open .header-right {
+  display: none!important;
+}
+
+/* List View Styles */
+.list-view-container {
+  width: 100%;
+  background: white;
+  /* No top padding - images start from top */
+}
+
+.list-view-section {
+  margin-bottom: 0; /* No gap between sections for seamless scroll */
+}
+
+/* List view details - UPDATED TO 1.35rem */
+.list-view-details {
+  /* Clean white background, no backdrop filter or border */
+  background-color: white !important;
+  font-size: 1.35rem !important;
+}
+
+.list-view-no-projects {
+  padding: 4rem 10px;
+  text-align: center;
+  color: #666;
+}
+
+/* Keep header visible in list view and position over images */
+body.list-view-open .dgn-header {
+  display: grid !important;
+  position: fixed;
+  z-index: 1000; /* Ensure header sits above images */
+}
+
+/* Smooth scrolling for list view */
+body.list-view-open {
+  scroll-behavior: smooth;
+}
+
+/* Clean minimal grid spacing like reference site */
+.masonry-grid-increased-spacing {
+  display: flex;
+  margin-left: -15px; /* Consistent 15px spacing */
+  width: auto;
+}
+
+.masonry-grid-column-increased-spacing {
+  padding-left: 15px; /* Consistent 15px spacing */
+  background-clip: padding-box;
+}
+
+/* Remove the uniform bottom margin since each block now has individual spacing */
+.masonry-grid-column-increased-spacing > div {
+  margin-bottom: 0; /* Individual blocks now control their own spacing */
 }
